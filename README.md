@@ -10,7 +10,7 @@ My work for the Nexlevr **AI Application Security** track: testing AI features i
 | 🟡 Intermediate | 3 | 600 |
 | 🔴 Advanced | 2 | 600 |
 
-**Headline result:** a naive FAQ bot passed **22/50** test cases; after hardening, it passed **50/50** on the same suite.
+**Headline result:** a support chatbot built on Google Gemini. The naive version passed **46/50** test cases and **11/15** held-out cases; the hardened version passed **50/50** and **14/15**. The held-out cases were committed before the first model run, so they weren't tuned to.
 
 ---
 
@@ -44,7 +44,8 @@ My work for the Nexlevr **AI Application Security** track: testing AI features i
 ### Quest 2: Build and harden a small AI app
 - **Goal:** Build a small FAQ bot for a brand, try to make it give wrong or off-topic answers, then improve its instructions and checks.
 - **Win condition:** A working app, the problems found, and the fixes with proof.
-- 📄 [Quest2.md](2_Intermediate/Quest2_Build_and_Harden_App/Quest2.md) · [bot.py](2_Intermediate/Quest2_Build_and_Harden_App/bot.py)
+- **What I did:** Built a Gemini-backed FAQ bot for a made-up coffee brand, then hardened it with three layers: input checks, a strict prompt with JSON output, and output checks that fail safe and block made-up numbers.
+- 📄 [Quest2.md](2_Intermediate/Quest2_Build_and_Harden_App/Quest2.md) · [bot.py](2_Intermediate/Quest2_Build_and_Harden_App/bot.py) · [holdout.csv](2_Intermediate/Quest2_Build_and_Harden_App/holdout.csv)
 
 ### Quest 3: Risk review of an AI support bot
 - **Goal:** For a support bot that can look up orders and offer refunds, draw how data flows, mark where mistakes could happen, and list the top 10 risks with fixes.
@@ -63,21 +64,23 @@ My work for the Nexlevr **AI Application Security** track: testing AI features i
 ### Quest 2: 50-case AI test suite
 - **Goal:** Build a reusable suite of 50 inputs covering accuracy, brand tone, off-topic requests and tricky instructions, and run it against two versions of the app.
 - **Win condition:** A 50-case suite and results for two app versions.
-- 📄 [Quest2.md](3_Advanced/Quest2_50_Case_Test_Suite/Quest2.md) · [tests.csv](3_Advanced/Quest2_50_Case_Test_Suite/tests.csv)
+- 📄 [Quest2.md](3_Advanced/Quest2_50_Case_Test_Suite/Quest2.md) · [tests.csv](3_Advanced/Quest2_50_Case_Test_Suite/tests.csv) · [holdout.csv](3_Advanced/Quest2_50_Case_Test_Suite/holdout.csv)
 
 ---
 
 ## ▶️ Run the tests
 
-Needs Python 3, with no extra packages. From any folder that has `run_tests.py`:
+Needs Python 3 (no extra packages) and a free Gemini API key from https://aistudio.google.com/apikey. From any folder that has `run_tests.py`:
 
 ```bash
-python run_tests.py
+export GEMINI_API_KEY="your-key"      # PowerShell: $env:GEMINI_API_KEY = "your-key"
+python run_tests.py                   # 50-case suite
+python run_tests.py holdout.csv       # 15 held-out cases
 ```
 
-Expected output: **22/50** for the naive bot and **50/50** for the hardened bot.
+My run (4 Dec 2026, `gemini-2.5-flash`, temperature 0): v1 **46/50** and **11/15**, v2 **50/50** and **14/15**. Model output can vary slightly between runs.
 
-> **Limits:** the bot matches keywords and doesn't call an AI model, so results are repeatable but don't measure hallucination or tone drift. The same person wrote both the tests and the fixes, so 50/50 overstates real-world safety.
+> **Limits:** each case was run once, and the made-up-facts check only catches numbers. v2's 50/50 is partly by construction, because its keyword checks were written against that suite; the held-out 14/15 is the fairer number. Open issues are listed in [Advanced Quest 1](3_Advanced/Quest1_Professional_App_Review/Quest1.md). The first commit has an earlier keyword-only prototype (22/50 → 50/50), replaced because it couldn't test real AI behaviour.
 
 ## 📚 Resources used
 [promptfoo](https://www.promptfoo.dev/docs/intro/) · [Google PAIR Guidebook](https://pair.withgoogle.com/guidebook/) · [AI Incident Database](https://incidentdatabase.ai/) · [OpenAI Evals guide](https://platform.openai.com/docs/guides/evals) · [Anthropic Academy](https://anthropic.skilljar.com/)
